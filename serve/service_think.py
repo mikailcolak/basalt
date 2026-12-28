@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from serve.api.logit_bias import REQUEST_KEY as BIAS_KEY
+from serve.passage_loop import PassageLoop
 from serve.prompt import CTX_SLACK, overflow_error
 from serve.service_core import WRAP_SOFT_MAX, pass_effective
 
@@ -34,10 +35,14 @@ def phase_sampling(sampling, thinking: bool, in_thinking: bool):
 
 
 class ThinkWatch:
-    """Reads a reply's thinking for a loop: one token repeated, or code blocks piling up."""
+    """Reads a reply's thinking for a loop: one token repeated, a passage written over and over, or code blocks
+    piling up."""
 
-    def __init__(self):
+    def __init__(self, passage_ring: int = 0):
         self.run_id, self.run_n = None, 0       # the token the thinking is repeating, and how often in a row
+        self.passage_ring = passage_ring
+        self.passage = PassageLoop(passage_ring) if passage_ring else None
+        self.passage_hit = None                 # the passage guard's score, until the thinking can be closed
         self.fences, self.carry = 0, ""         # ``` fences counted across token boundaries in reasoning
 
     def token(self, t, reasoning: bool) -> None:
@@ -45,8 +50,25 @@ class ThinkWatch:
         if reasoning:
             self.run_n = self.run_n + 1 if t == self.run_id else 1
             self.run_id = t
+            if self.passage is not None and self.passage_hit is None:
+                self.passage_hit = self.passage.push(t)
         else:
             self.run_n = 0
+            self.passage_hit = None
+
+    def looped(self, loop_tokens: int) -> str:
+        """Why the thinking is looping on tokens ("" when it is not)."""
+        if loop_tokens and self.run_n >= loop_tokens:
+            return f"repeated one token {self.run_n} times"
+        if self.passage_hit is not None:
+            return f"repeated a passage ({self.passage_hit:.0f}% of the last {self.passage_ring} thinking tokens)"
+        return ""
+
+    def reset_loop(self) -> None:
+        """After a loop closed the thinking: the next thinking block starts with an empty passage ring."""
+        self.reset_fences()
+        if self.passage is not None:
+            self.passage, self.passage_hit = PassageLoop(self.passage_ring), None
 
     def stagnated(self, piece: str, reasoning: bool, max_codeblocks: int) -> str:
         """Why the thinking has stalled on code blocks ("" when it has not) after this piece of text."""

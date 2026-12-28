@@ -14,8 +14,8 @@ from urllib.parse import quote
 # Everything else belongs to the engine, which is the base entry's.
 OPTIONS = frozenset({
     "temperature", "top-p", "top-k", "min-p", "presence-penalty", "frequency-penalty", "repetition-penalty", "penalty-last-n",
-    "seed", "reasoning-effort", "reasoning-budget-tokens", "reasoning-wrap-up", "thinking-loop-tokens", "thinking-max-codeblocks",
-    "answer-room", "fit-max-tokens"})
+    "seed", "reasoning-effort", "reasoning-budget-tokens", "reasoning-wrap-up", "thinking-loop-tokens", "thinking-loop-passage",
+    "thinking-max-codeblocks",    "answer-room", "fit-max-tokens"})
 KEYS = ("file", "scale", "layers", "mode", "decode-only")
 MODES = ("add", "project")
 

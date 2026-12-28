@@ -9,7 +9,7 @@ from serve.service import Service
 from serve.util.console import tagged
 
 SETTINGS = ("sampling_defaults", "fit_max_tokens", "reasoning_budget_tokens", "reasoning_wrap_up_mode", "answer_room", "reasoning_effort",
-            "thinking_loop_tokens", "thinking_max_codeblocks")
+            "thinking_loop_tokens", "thinking_loop_passage", "thinking_max_codeblocks")
 
 
 class AdaptedService(Service):
@@ -72,6 +72,7 @@ def adapted_services(svc: Service, a, cfg: dict) -> list:
             "sampling_defaults": sampling, "fit_max_tokens": own.fit_max_tokens,
             "reasoning_budget_tokens": own.reasoning_budget_tokens or 0, "reasoning_wrap_up_mode": own.reasoning_wrap_up,
             "answer_room": own.answer_room, "reasoning_effort": own.reasoning_effort,
-            "thinking_loop_tokens": own.thinking_loop_tokens, "thinking_max_codeblocks": own.thinking_max_codeblocks}))
+            "thinking_loop_tokens": own.thinking_loop_tokens,
+            "thinking_loop_passage": own.thinking_loop_passage, "thinking_max_codeblocks": own.thinking_max_codeblocks}))
         print(tagged("adapter", f"{entry.alias}, on {svc.model}: {' + '.join(Path(f).name for f in entry.files)}"), flush=True)
     return out

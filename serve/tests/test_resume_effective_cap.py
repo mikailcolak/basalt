@@ -616,6 +616,7 @@ class RespellContinuationAndShutdownTests(unittest.TestCase):
 
     def test_soft_stop_at_shortened_cap_does_not_resume(self):
         self.svc.answer_room = 0
+        self.svc.thinking_loop_passage = 0                  # "tutu..." thinking: the passage guard would end it
         self.engine.delta = 5
         self.engine.script = lambda text, cap: ("tu" * CTX)[:cap]
         self.chat(enable_thinking=True)
